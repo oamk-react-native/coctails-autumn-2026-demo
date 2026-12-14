@@ -13,9 +13,11 @@ export default function App() {
   useEffect(() => {
     const url = 'https://www.thecocktaildb.com/api/json/v1/1/search.php?s=' + encodeURIComponent(query);
     
+    const controller = new AbortController()
+
     async function fetchCocktails(): Promise<void> {
       try {
-        const res = await fetch(url);
+        const res = await fetch(url,{ signal: controller.signal});
         if (!res.ok) {
           console.error(
             `Network response was not ok: ${res.status} ${res.statusText}`);
@@ -27,17 +29,27 @@ export default function App() {
           data.drinks.filter(Boolean) : null;
         setDrinks(list);
       } catch (err) {
+        if (controller.signal.aborted) return
         console.error('Failed to fetch cocktails:', err);
       }
     }
 
-    fetchCocktails();
+    const timer = setTimeout(() => {
+      fetchCocktails()
+    },300)
+  
+
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+
   }, [query])
 
   return (
     <View style={styles.container}>
       <StatusBar style="auto" />
-      <Search defaultValue={query} onSearch={setQuery} />
+      <Search value={query} setValue={setQuery} />
       {drinks && drinks.length > 0 ? (
         <>
           <Header />

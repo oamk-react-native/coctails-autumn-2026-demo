@@ -3,23 +3,18 @@ import { View, TextInput, StyleSheet, Platform } from 'react-native';
 import Constants from 'expo-constants';
 
 type Props = {
-  defaultValue?: string;
-  onSearch: (term: string) => void;
+  value: string;
+  setValue: (term: string) => void;
 };
 
-export default function Search({ defaultValue = '', onSearch }: Props) {
-  const [value, setValue] = useState<string>(defaultValue);
-
-  useEffect(() => {
-    onSearch(value);
-  }, [value, onSearch]);
+export default function Search({ value , setValue }: Props) {
 
   return (
     <View style={styles.container}>
       <TextInput
         placeholder="Search cocktails (e.g. margarita)"
         value={value}
-        onChangeText={onSearch}
+        onChangeText={setValue}
         style={styles.input}
         returnKeyType="search"
       />
